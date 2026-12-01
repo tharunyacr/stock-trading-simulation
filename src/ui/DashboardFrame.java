@@ -1,3 +1,4 @@
+
 package ui;
 
 import java.awt.*;
@@ -59,18 +60,24 @@ public class DashboardFrame extends JFrame {
         JButton dashboardBtn = sideButton("▦   Dashboard", true);
         JButton portfolioBtn = sideButton("▤   My Portfolio", false);
         JButton historyBtn = sideButton("▤   Transaction History", false);
+        JButton profitLossBtn = sideButton("▤   Profit & Loss", false);
         JButton logoutBtn = sideButton("↪   Logout", false);
 
         sidebar.add(dashboardBtn);
         sidebar.add(Box.createVerticalStrut(12));
+
         sidebar.add(portfolioBtn);
         sidebar.add(Box.createVerticalStrut(12));
+
         sidebar.add(historyBtn);
+        sidebar.add(Box.createVerticalStrut(12));
+
+        sidebar.add(profitLossBtn);
 
         sidebar.add(Box.createVerticalGlue());
         sidebar.add(logoutBtn);
 
-        // SIDEBAR ACTIONS
+        // ================= SIDEBAR ACTIONS =================
 
         dashboardBtn.addActionListener(e ->
                 JOptionPane.showMessageDialog(
@@ -85,6 +92,11 @@ public class DashboardFrame extends JFrame {
 
         historyBtn.addActionListener(e -> {
             new TransactionHistoryFrame();
+            dispose();
+        });
+
+        profitLossBtn.addActionListener(e -> {
+            new ProfitLossFrame();
             dispose();
         });
 
