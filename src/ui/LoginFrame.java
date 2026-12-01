@@ -1,3 +1,4 @@
+
 package ui;
 
 import java.awt.*;
@@ -6,138 +7,342 @@ import javax.swing.border.EmptyBorder;
 
 public class LoginFrame extends JFrame {
 
+    private JTextField usernameField;
+    private JPasswordField passwordField;
+
+    // Dashboard-matching colours
+    private final Color NAVY = new Color(15, 25, 45);
+    private final Color BLUE = new Color(45, 110, 245);
+    private final Color TEXT = new Color(35, 45, 65);
+    private final Color BG = new Color(242, 246, 252);
+
     public LoginFrame() {
 
-        setTitle("Stock Trading Simulator");
-        setSize(950, 650);
+        setTitle("STOCKX - Trading Simulator");
+        setSize(1100, 720);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setResizable(false);
 
-        // Background
-        BackgroundPanel background = new BackgroundPanel();
-        background.setLayout(new GridBagLayout());
+        JPanel mainPanel = new JPanel(new GridLayout(1, 2));
 
-        // Login card
-        JPanel card = new JPanel();
-        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-        card.setBackground(Color.WHITE);
-        card.setBorder(new EmptyBorder(40, 45, 40, 45));
-        card.setPreferredSize(new Dimension(380, 470));
+        // LEFT BRANDING SECTION
+        GradientPanel leftPanel = new GradientPanel();
+        leftPanel.setLayout(new BorderLayout());
+        leftPanel.setBorder(new EmptyBorder(38, 45, 30, 45));
 
-        // Application title
-        JLabel title = new JLabel("STOCK MARKET");
-        title.setFont(new Font("Arial", Font.BOLD, 27));
-        title.setForeground(new Color(25, 55, 100));
-        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JLabel logo = new JLabel("STOCKX");
+        logo.setFont(new Font("Arial", Font.BOLD, 32));
+        logo.setForeground(Color.WHITE);
 
-        JLabel subtitle = new JLabel("TRADING SIMULATOR");
-        subtitle.setFont(new Font("Arial", Font.BOLD, 15));
-        subtitle.setForeground(new Color(90, 110, 140));
-        subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JLabel logoTag = new JLabel("  SMART VIRTUAL TRADING");
+        logoTag.setFont(new Font("Arial", Font.PLAIN, 10));
+        logoTag.setForeground(new Color(190, 210, 245));
 
+        JPanel logoPanel = new JPanel();
+        logoPanel.setLayout(new BoxLayout(logoPanel, BoxLayout.Y_AXIS));
+        logoPanel.setOpaque(false);
+        logoPanel.add(logo);
+        logoPanel.add(Box.createVerticalStrut(4));
+        logoPanel.add(logoTag);
+
+        // MAIN BRANDING TEXT
+        JPanel brandingText = new JPanel();
+        brandingText.setLayout(new BoxLayout(brandingText, BoxLayout.Y_AXIS));
+        brandingText.setOpaque(false);
+
+        JLabel badge = new JLabel("  ●  YOUR VIRTUAL MARKETPLACE  ");
+        badge.setFont(new Font("Arial", Font.BOLD, 10));
+        badge.setForeground(new Color(220, 235, 255));
+        badge.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(
+                        new Color(100, 155, 245)),
+                new EmptyBorder(8, 8, 8, 8)
+        ));
+
+        JLabel heading = new JLabel(
+                "<html>TRADE SMART.<br>GROW CONFIDENTLY.</html>"
+        );
+        heading.setFont(new Font("Arial", Font.BOLD, 35));
+        heading.setForeground(Color.WHITE);
+
+        JLabel description = new JLabel(
+                "<html>Discover the world of stock trading.<br>" +
+                "Practice your strategies and manage your<br>" +
+                "virtual investments with STOCKX.</html>"
+        );
+        description.setFont(new Font("Arial", Font.PLAIN, 15));
+        description.setForeground(new Color(205, 220, 245));
+
+        brandingText.add(badge);
+        brandingText.add(Box.createVerticalStrut(28));
+        brandingText.add(heading);
+        brandingText.add(Box.createVerticalStrut(18));
+        brandingText.add(description);
+
+        // CHART SECTION
+        ChartPanel chart = new ChartPanel();
+        chart.setPreferredSize(new Dimension(450, 190));
+
+        // BOTTOM INFORMATION
+        JLabel footer = new JLabel(
+                "SIMULATE. LEARN. INVEST WITH CONFIDENCE."
+        );
+        footer.setFont(new Font("Arial", Font.BOLD, 10));
+        footer.setForeground(new Color(175, 200, 235));
+
+        JPanel centerBrand = new JPanel(new BorderLayout(0, 15));
+        centerBrand.setOpaque(false);
+        centerBrand.add(brandingText, BorderLayout.NORTH);
+        centerBrand.add(chart, BorderLayout.CENTER);
+
+        leftPanel.add(logoPanel, BorderLayout.NORTH);
+        leftPanel.add(centerBrand, BorderLayout.CENTER);
+        leftPanel.add(footer, BorderLayout.SOUTH);
+
+        // RIGHT LOGIN SECTION
+        JPanel rightPanel = new JPanel(new GridBagLayout());
+        rightPanel.setBackground(BG);
+
+        RoundedPanel loginCard = new RoundedPanel();
+        loginCard.setLayout(new BoxLayout(loginCard, BoxLayout.Y_AXIS));
+        loginCard.setBackground(Color.WHITE);
+        loginCard.setBorder(new EmptyBorder(42, 38, 38, 38));
+        loginCard.setPreferredSize(new Dimension(420, 500));
+
+        // LOGIN HEADING
         JLabel welcome = new JLabel("Welcome Back!");
-        welcome.setFont(new Font("Arial", Font.BOLD, 22));
-        welcome.setAlignmentX(Component.CENTER_ALIGNMENT);
+        welcome.setFont(new Font("Arial", Font.BOLD, 29));
+        welcome.setForeground(TEXT);
+        welcome.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel description = new JLabel("Login to access your trading dashboard");
-        description.setFont(new Font("Arial", Font.PLAIN, 12));
-        description.setForeground(Color.GRAY);
-        description.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JLabel subtitle = new JLabel(
+                "Enter your details to access your account."
+        );
+        subtitle.setFont(new Font("Arial", Font.PLAIN, 13));
+        subtitle.setForeground(new Color(125, 137, 155));
+        subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        // Username
-        JLabel userLabel = new JLabel("Username");
-        userLabel.setFont(new Font("Arial", Font.BOLD, 14));
-        userLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        // USERNAME
+        JLabel usernameLabel = createLabel("USERNAME");
 
-        JTextField usernameField = new JTextField();
-        usernameField.setMaximumSize(new Dimension(290, 40));
-        usernameField.setFont(new Font("Arial", Font.PLAIN, 15));
+        usernameField = new JTextField();
+        styleField(usernameField);
 
-        // Password
-        JLabel passLabel = new JLabel("Password");
-        passLabel.setFont(new Font("Arial", Font.BOLD, 14));
-        passLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        // PASSWORD
+        JLabel passwordLabel = createLabel("PASSWORD");
 
-        JPasswordField passwordField = new JPasswordField();
-        passwordField.setMaximumSize(new Dimension(290, 40));
-        passwordField.setFont(new Font("Arial", Font.PLAIN, 15));
+        passwordField = new JPasswordField();
+        styleField(passwordField);
 
-        // Login button
-        JButton loginButton = new JButton("LOGIN");
-        loginButton.setMaximumSize(new Dimension(290, 45));
-        loginButton.setBackground(new Color(25, 75, 150));
-        loginButton.setForeground(Color.WHITE);
-        loginButton.setFont(new Font("Arial", Font.BOLD, 15));
-        loginButton.setFocusPainted(false);
-        loginButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        // LOGIN BUTTON
+        JButton loginButton = new JButton("LOGIN TO ACCOUNT");
+        styleButton(loginButton);
 
-        // Register button
+        // REGISTER BUTTON
         JButton registerButton = new JButton("Create New Account");
-        registerButton.setMaximumSize(new Dimension(290, 38));
         registerButton.setFont(new Font("Arial", Font.BOLD, 13));
-        registerButton.setForeground(new Color(25, 75, 150));
+        registerButton.setForeground(BLUE);
+        registerButton.setContentAreaFilled(false);
+        registerButton.setBorderPainted(false);
         registerButton.setFocusPainted(false);
+        registerButton.setCursor(
+                Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+        );
         registerButton.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // Add components
-        card.add(title);
-        card.add(Box.createVerticalStrut(5));
-        card.add(subtitle);
-        card.add(Box.createVerticalStrut(30));
+        // DIVIDER
+        JSeparator separator = new JSeparator();
+        separator.setForeground(new Color(230, 235, 243));
+        separator.setMaximumSize(new Dimension(340, 1));
 
-        card.add(welcome);
-        card.add(Box.createVerticalStrut(8));
-        card.add(description);
-        card.add(Box.createVerticalStrut(30));
+        JLabel accountText = new JLabel("New to STOCKX?");
+        accountText.setFont(new Font("Arial", Font.PLAIN, 12));
+        accountText.setForeground(Color.GRAY);
+        accountText.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        card.add(userLabel);
-        card.add(Box.createVerticalStrut(8));
-        card.add(usernameField);
-        card.add(Box.createVerticalStrut(20));
+        JLabel note = new JLabel("VIRTUAL TRADING | DEMO ACCESS");
+        note.setFont(new Font("Arial", Font.BOLD, 10));
+        note.setForeground(new Color(145, 155, 175));
+        note.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        card.add(passLabel);
-        card.add(Box.createVerticalStrut(8));
-        card.add(passwordField);
-        card.add(Box.createVerticalStrut(28));
+        // ADD COMPONENTS TO CARD
+        loginCard.add(welcome);
+        loginCard.add(Box.createVerticalStrut(9));
+        loginCard.add(subtitle);
 
-        card.add(loginButton);
-        card.add(Box.createVerticalStrut(12));
-        card.add(registerButton);
+        loginCard.add(Box.createVerticalStrut(35));
 
-        // Login action
+        loginCard.add(usernameLabel);
+        loginCard.add(Box.createVerticalStrut(9));
+        loginCard.add(usernameField);
+
+        loginCard.add(Box.createVerticalStrut(23));
+
+        loginCard.add(passwordLabel);
+        loginCard.add(Box.createVerticalStrut(9));
+        loginCard.add(passwordField);
+
+        loginCard.add(Box.createVerticalStrut(30));
+        loginCard.add(loginButton);
+
+        loginCard.add(Box.createVerticalStrut(25));
+        loginCard.add(separator);
+
+        loginCard.add(Box.createVerticalStrut(20));
+        loginCard.add(accountText);
+        loginCard.add(Box.createVerticalStrut(5));
+        loginCard.add(registerButton);
+
+        loginCard.add(Box.createVerticalStrut(22));
+        loginCard.add(note);
+
+        rightPanel.add(loginCard);
+
+        mainPanel.add(leftPanel);
+        mainPanel.add(rightPanel);
+
+        add(mainPanel);
+
+        // LOGIN VALIDATION
         loginButton.addActionListener(e -> {
 
-            String username = usernameField.getText();
-            String password = new String(passwordField.getPassword());
+            String username = usernameField.getText().trim();
 
-            if (username.trim().isEmpty() || password.isEmpty()) {
+            String password = new String(
+                    passwordField.getPassword()
+            );
+
+            if (username.isEmpty() || password.isEmpty()) {
 
                 JOptionPane.showMessageDialog(
-                    this,
-                    "Please enter username and password."
+                        this,
+                        "Please enter username and password."
                 );
 
-            } else {
+            } else if (!UserStore.isRegistered) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Please register an account first."
+                );
+
+            } else if (
+                    username.equals(UserStore.username) &&
+                    password.equals(UserStore.password)
+            ) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Login successful!"
+                );
 
                 new DashboardFrame();
                 dispose();
+
+            } else {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Invalid username or password."
+                );
             }
         });
 
-        // Registration action
+        // REGISTRATION NAVIGATION
         registerButton.addActionListener(e -> {
             new RegistrationFrame();
+            dispose();
         });
 
-        background.add(card);
-
-        setContentPane(background);
         setVisible(true);
     }
 
-    // Custom background with stock-market graphics
-    class BackgroundPanel extends JPanel {
+    // LABEL DESIGN
+    private JLabel createLabel(String text) {
+
+        JLabel label = new JLabel(text);
+        label.setFont(new Font("Arial", Font.BOLD, 12));
+        label.setForeground(new Color(75, 90, 115));
+        label.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        return label;
+    }
+
+    // INPUT FIELD DESIGN
+    private void styleField(JTextField field) {
+
+        field.setFont(new Font("Arial", Font.PLAIN, 15));
+        field.setForeground(TEXT);
+        field.setBackground(new Color(247, 249, 253));
+
+        field.setPreferredSize(new Dimension(340, 46));
+        field.setMaximumSize(new Dimension(340, 46));
+
+        field.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(
+                        new Color(215, 225, 240)
+                ),
+                new EmptyBorder(10, 13, 10, 13)
+        ));
+
+        field.setAlignmentX(Component.LEFT_ALIGNMENT);
+    }
+
+    // LOGIN BUTTON DESIGN
+    private void styleButton(JButton button) {
+
+        button.setFont(new Font("Arial", Font.BOLD, 14));
+        button.setForeground(Color.WHITE);
+        button.setBackground(BLUE);
+
+        button.setPreferredSize(new Dimension(340, 48));
+        button.setMaximumSize(new Dimension(340, 48));
+
+        button.setFocusPainted(false);
+        button.setBorderPainted(false);
+
+        button.setAlignmentX(Component.LEFT_ALIGNMENT);
+        button.setCursor(
+                Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+        );
+    }
+
+    // ROUNDED LOGIN CARD
+    class RoundedPanel extends JPanel {
+
+        RoundedPanel() {
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+
+            Graphics2D g2 = (Graphics2D) g.create();
+
+            g2.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            g2.setColor(new Color(220, 228, 242));
+            g2.fillRoundRect(
+                    3, 4, getWidth() - 6, getHeight() - 6, 25, 25
+            );
+
+            g2.setColor(getBackground());
+            g2.fillRoundRect(
+                    0, 0, getWidth() - 6, getHeight() - 8, 25, 25
+            );
+
+            g2.dispose();
+
+            super.paintComponent(g);
+        }
+    }
+
+    // GRADIENT BRANDING BACKGROUND
+    class GradientPanel extends JPanel {
 
         @Override
         protected void paintComponent(Graphics g) {
@@ -146,33 +351,105 @@ public class LoginFrame extends JFrame {
 
             Graphics2D g2 = (Graphics2D) g.create();
 
-            int width = getWidth();
-            int height = getHeight();
+            g2.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
 
-            // Dark blue gradient
             GradientPaint gradient = new GradientPaint(
-                0, 0, new Color(5, 15, 40),
-                width, height, new Color(20, 75, 145)
+                    0, 0,
+                    NAVY,
+                    getWidth(), getHeight(),
+                    new Color(35, 75, 145)
             );
 
             g2.setPaint(gradient);
-            g2.fillRect(0, 0, width, height);
+            g2.fillRect(0, 0, getWidth(), getHeight());
 
-            // Decorative stock-market chart
-            g2.setColor(new Color(255, 255, 255, 35));
-            g2.setStroke(new BasicStroke(2));
+            // Decorative circles
+            g2.setColor(new Color(255, 255, 255, 12));
+            g2.fillOval(getWidth() - 150, 40, 220, 220);
+            g2.fillOval(-100, getHeight() - 180, 240, 240);
 
-            int[] x = {0, 100, 180, 260, 340, 430, 520, 620, 720, 850, 950};
-            int[] y = {430, 390, 420, 330, 360, 250, 290, 180, 220, 100, 130};
+            g2.dispose();
+        }
+    }
+
+    // DECORATIVE STOCK CHART
+    class ChartPanel extends JPanel {
+
+        ChartPanel() {
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+
+            super.paintComponent(g);
+
+            Graphics2D g2 = (Graphics2D) g.create();
+
+            g2.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            int width = getWidth();
+            int height = getHeight();
+
+            // Chart background
+            g2.setColor(new Color(255, 255, 255, 15));
+            g2.fillRoundRect(
+                    0, 10, width, height - 20, 18, 18
+            );
+
+            // Grid lines
+            g2.setColor(new Color(255, 255, 255, 25));
+
+            for (int i = 1; i <= 3; i++) {
+                int y = i * height / 4;
+                g2.drawLine(15, y, width - 15, y);
+            }
+
+            int[] values = {
+                    145, 125, 155, 100, 120,
+                    75, 95, 55, 70, 30
+            };
+
+            int[] x = new int[values.length];
+            int[] y = new int[values.length];
+
+            for (int i = 0; i < values.length; i++) {
+                x[i] = 15 + i * (width - 30) / (values.length - 1);
+                y[i] = values[i];
+            }
+
+            // Chart line
+            g2.setColor(new Color(110, 175, 255));
+            g2.setStroke(new BasicStroke(
+                    3,
+                    BasicStroke.CAP_ROUND,
+                    BasicStroke.JOIN_ROUND
+            ));
 
             for (int i = 0; i < x.length - 1; i++) {
                 g2.drawLine(x[i], y[i], x[i + 1], y[i + 1]);
             }
 
-            // Decorative circles
-            g2.setColor(new Color(255, 255, 255, 15));
-            g2.fillOval(-100, 50, 300, 300);
-            g2.fillOval(750, 400, 300, 300);
+            // Chart points
+            for (int i = 0; i < x.length; i++) {
+                g2.setColor(Color.WHITE);
+                g2.fillOval(x[i] - 4, y[i] - 4, 8, 8);
+            }
+
+            // Chart caption
+            g2.setFont(new Font("Arial", Font.BOLD, 11));
+            g2.setColor(new Color(200, 220, 250));
+            g2.drawString(
+                    "SAMPLE MARKET TREND",
+                    15,
+                    height - 5
+            );
 
             g2.dispose();
         }
