@@ -5,6 +5,8 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import model.Stock;
+import model.StockStore;
 
 public class BuySellFrame extends JFrame {
 
@@ -98,12 +100,11 @@ public class BuySellFrame extends JFrame {
 
         JLabel stockText = createLabel("Select Stock");
 
-        String[] stocks = {
-                "Tata Motors",
-                "Infosys",
-                "Wipro",
-                "Reliance"
-        };
+        String[] stocks = new String[StockStore.stocks.length];
+
+        for (int i = 0; i < StockStore.stocks.length; i++) {
+            stocks[i] = StockStore.stocks[i].getStockName();
+        }
 
         stockBox = new JComboBox<>(stocks);
         stockBox.setFont(new Font("Arial", Font.PLAIN, 15));
@@ -139,8 +140,6 @@ public class BuySellFrame extends JFrame {
         ButtonGroup orderGroup = new ButtonGroup();
         orderGroup.add(buyButton);
         orderGroup.add(sellButton);
-
-        // Select order type based on Dashboard button
 
         if ("SELL".equalsIgnoreCase(orderType)) {
             sellButton.setSelected(true);
@@ -262,6 +261,11 @@ public class BuySellFrame extends JFrame {
 
         confirmButton.addActionListener(e -> confirmOrder());
 
+        // Load initial stock price
+
+        updateStockPrice();
+        calculateTotal();
+
         setVisible(true);
     }
 
@@ -283,31 +287,19 @@ public class BuySellFrame extends JFrame {
 
         String selectedStock = (String) stockBox.getSelectedItem();
 
-        switch (selectedStock) {
+        for (Stock stock : StockStore.stocks) {
 
-            case "Tata Motors":
-                stockPrice = 750.00;
-                break;
+            if (stock.getStockName().equals(selectedStock)) {
 
-            case "Infosys":
-                stockPrice = 1450.00;
-                break;
+                stockPrice = stock.getPrice();
 
-            case "Wipro":
-                stockPrice = 320.00;
-                break;
+                priceLabel.setText(
+                        String.format("Rs. %.2f", stockPrice)
+                );
 
-            case "Reliance":
-                stockPrice = 1200.00;
-                break;
-
-            default:
-                stockPrice = 0.00;
+                return;
+            }
         }
-
-        priceLabel.setText(
-                String.format("Rs. %.2f", stockPrice)
-        );
     }
 
     // ================= CALCULATE TOTAL =================
