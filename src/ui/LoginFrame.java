@@ -4,6 +4,7 @@ package ui;
 import java.awt.*;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import database.UserDAO;
 
 public class LoginFrame extends JFrame {
 
@@ -205,6 +206,8 @@ public class LoginFrame extends JFrame {
         add(mainPanel);
 
         // LOGIN VALIDATION
+       
+        // LOGIN VALIDATION
         loginButton.addActionListener(e -> {
 
             String username = usernameField.getText().trim();
@@ -217,35 +220,40 @@ public class LoginFrame extends JFrame {
 
                 JOptionPane.showMessageDialog(
                         this,
-                        "Please enter username and password."
+                        "Please enter username and password.",
+                        "Missing Information",
+                        JOptionPane.WARNING_MESSAGE
                 );
-
-            } else if (!UserStore.isRegistered) {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Please register an account first."
-                );
-
-            } else if (
-                    username.equals(UserStore.username) &&
-                    password.equals(UserStore.password)
-            ) {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Login successful!"
-                );
-
-                new DashboardFrame();
-                dispose();
 
             } else {
 
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Invalid username or password."
-                );
+                int userId = UserDAO.loginUser(username, password);
+
+                if (userId != -1) {
+
+                    // Save the logged-in user's database ID
+                    UserStore.userId = userId;
+                    UserStore.username = username;
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Login successful!",
+                            "STOCKX",
+                            JOptionPane.INFORMATION_MESSAGE
+                    );
+
+                    new DashboardFrame();
+                    dispose();
+
+                } else {
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Invalid username or password.",
+                            "Login Failed",
+                            JOptionPane.ERROR_MESSAGE
+                    );
+                }
             }
         });
 

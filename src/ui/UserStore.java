@@ -7,4 +7,5 @@ public class UserStore {
     public static String password;
 
     public static boolean isRegistered = false;
+    public static int userId = -1;
 }

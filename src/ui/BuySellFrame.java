@@ -7,7 +7,8 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import model.Stock;
 import model.StockStore;
-
+import service.TradingSession;
+import service.TradingService;
 public class BuySellFrame extends JFrame {
 
     private final Color NAVY = new Color(15, 25, 45);
@@ -332,51 +333,50 @@ public class BuySellFrame extends JFrame {
     // ================= CONFIRM ORDER =================
 
     private void confirmOrder() {
+    try {
+        int quantity = Integer.parseInt(quantityField.getText().trim());
 
-        try {
-
-            int quantity = Integer.parseInt(
-                    quantityField.getText().trim()
-            );
-
-            if (quantity <= 0) {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Quantity must be greater than zero."
-                );
-
-                return;
-            }
-
-            String orderType = buyButton.isSelected()
-                    ? "BUY" : "SELL";
-
-            String stock = (String) stockBox.getSelectedItem();
-
-            double total = stockPrice * quantity;
-
-            JOptionPane.showMessageDialog(
-                    this,
-
-                    "Order Details\n\n"
-                    + "Stock: " + stock + "\n"
-                    + "Order Type: " + orderType + "\n"
-                    + "Quantity: " + quantity + "\n"
-                    + "Price: Rs. " + String.format("%.2f", stockPrice) + "\n"
-                    + "Total: Rs. " + String.format("%.2f", total)
-                    + "\n\nThis is a UI demonstration only.",
-
-                    "Order Summary",
-                    JOptionPane.INFORMATION_MESSAGE
-            );
-
-        } catch (NumberFormatException e) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Please enter a valid quantity."
-            );
+        if (quantity <= 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Quantity must be greater than zero!");
+            return;
         }
+
+        String orderType = buyButton.isSelected() ? "BUY" : "SELL";
+        String stock = (String) stockBox.getSelectedItem();
+
+        TradingService trading =
+                TradingSession.getCurrent().getTradingService();
+
+        boolean success;
+
+        if (orderType.equals("BUY")) {
+            success = trading.buyStock(stock, stockPrice, quantity);
+        } else {
+            success = trading.sellStock(stock, stockPrice, quantity);
+        }
+
+        if (success) {
+            double balance =
+                    TradingSession.getCurrent().getWallet().getBalance();
+
+            JOptionPane.showMessageDialog(this,
+                    orderType + " order successful!\n\n"
+                    + "Stock: " + stock + "\n"
+                    + "Quantity: " + quantity + "\n"
+                    + "Price: Rs. " + stockPrice + "\n"
+                    + "Total: Rs. " + (stockPrice * quantity) + "\n"
+                    + "Remaining Wallet Balance: Rs. " + balance);
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Order failed! Check your wallet balance "
+                    + "or available shares.");
+        }
+
+       } catch (NumberFormatException e) {
+        JOptionPane.showMessageDialog(this,
+                "Please enter a valid quantity!");
     }
-}
+    } // End of confirmOrder()
+
+} // End of BuySellFrame class

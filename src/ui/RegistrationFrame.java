@@ -4,6 +4,8 @@ package ui;
 import java.awt.*;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import database.UserDAO;
+
 
 public class RegistrationFrame extends JFrame {
 
@@ -213,53 +215,68 @@ public class RegistrationFrame extends JFrame {
         add(mainPanel);
 
         // REGISTRATION BUTTON ACTION
-        registerButton.addActionListener(e -> {
+        
+// REGISTRATION BUTTON ACTION
+registerButton.addActionListener(e -> {
 
-            String name = nameField.getText().trim();
-            String username = usernameField.getText().trim();
-            String password = new String(passwordField.getPassword());
+    String name = nameField.getText().trim();
+    String username = usernameField.getText().trim();
+    String password = new String(passwordField.getPassword());
 
-            if (name.isEmpty() || username.isEmpty() || password.isEmpty()) {
+    if (name.isEmpty() || username.isEmpty() || password.isEmpty()) {
 
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Please fill in all fields.",
-                        "Missing Information",
-                        JOptionPane.WARNING_MESSAGE
-                );
+        JOptionPane.showMessageDialog(
+                this,
+                "Please fill in all fields.",
+                "Missing Information",
+                JOptionPane.WARNING_MESSAGE
+        );
 
-            } else {
+    } else {
 
-                UserStore.name = name;
-                UserStore.username = username;
-                UserStore.password = password;
-                UserStore.isRegistered = true;
+        boolean registered = UserDAO.registerUser(
+                name, username, password
+        );
 
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Account created successfully! Please login.",
-                        "Registration Successful",
-                        JOptionPane.INFORMATION_MESSAGE
-                );
+        if (registered) {
 
-                new LoginFrame();
-                dispose();
-            }
-        });
-
-        // BACK TO LOGIN
-        backButton.addActionListener(e -> {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Account created successfully!\n"
+                    + "Your virtual wallet has ₹10,000.\n"
+                    + "Please login.",
+                    "Registration Successful",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
 
             new LoginFrame();
             dispose();
 
+        } else {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Registration failed!\n"
+                    + "This username may already exist.\n"
+                    + "Please try another username.",
+                    "Registration Failed",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+});
+
+// BACK TO LOGIN
+        backButton.addActionListener(e -> {
+            new LoginFrame();
+            dispose();
         });
 
         setVisible(true);
     }
 
     // LABEL DESIGN
-    private JLabel createLabel(String text) {
+ private JLabel createLabel(String text) {
 
         JLabel label = new JLabel(text);
         label.setFont(new Font("Arial", Font.BOLD, 12));
