@@ -29,14 +29,14 @@ public class TradingService {
 	// BUY operation
 	public boolean buyStock(String stock, double price, int quantity) {
 
-		if (stock == null || stock.trim().isEmpty()
-				|| price <= 0 || quantity <= 0) {
-			System.out.println("Invalid order details!");
-			return false;
-		}
-
+		if (!OrderValidation.validateOrder(stock, price, quantity)) {
+    return false;
+}
 		stock = stock.trim();
 		double total = price * quantity;
+		if (!OrderValidation.validateBalance(wallet.getBalance(), total)) {
+    return false;
+}
 
 		// Database-backed account
 		if (UserStore.userId > 0) {
@@ -119,11 +119,9 @@ public class TradingService {
 	// SELL operation
 	public boolean sellStock(String stock, double price, int quantity) {
 
-		if (stock == null || stock.trim().isEmpty()
-				|| price <= 0 || quantity <= 0) {
-			System.out.println("Invalid order details!");
-			return false;
-		}
+		if (!OrderValidation.validateOrder(stock, price, quantity)) {
+    return false;
+}
 
 		stock = stock.trim();
 		double total = price * quantity;
@@ -207,10 +205,9 @@ public class TradingService {
 		// Original in-memory behaviour
 		int ownedQuantity = holdings.getOrDefault(stock, 0);
 
-		if (quantity > ownedQuantity) {
-			System.out.println("Not enough shares to sell!");
-			return false;
-		}
+		if (!OrderValidation.validateShares(ownedQuantity, quantity)) {
+    return false;
+}
 
 		holdings.put(stock, ownedQuantity - quantity);
 		wallet.addMoney(total);
