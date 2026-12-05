@@ -52,6 +52,17 @@ public class DatabaseInitializer {
 				)
 				""");
 
+statement.execute("""
+    CREATE TABLE IF NOT EXISTS stocks (
+        stock_id INTEGER PRIMARY KEY AUTOINCREMENT,
+        symbol TEXT NOT NULL UNIQUE,
+        stock_name TEXT NOT NULL,
+        price REAL NOT NULL CHECK(price >= 0),
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+    """);
+
+
 			System.out.println("STOCKX database initialized!");
 			System.out.println("All tables created successfully!");
 		} catch (SQLException e) {
